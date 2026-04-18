@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AirBnb Clone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Circular+Std:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #FF385C;
+    --red-dark: #E31C5F;
+    --gray-50: #F7F7F7;
+    --gray-100: #EBEBEB;
+    --gray-200: #DDDDDD;
+    --gray-400: #717171;
+    --gray-700: #484848;
+    --gray-900: #222222;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+    --shadow-md: 0 6px 16px rgba(0,0,0,0.12);
+    --shadow-lg: 0 14px 36px rgba(0,0,0,0.15);
+    --radius: 12px;
+    --font: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  body { font-family: var(--font); color: var(--gray-900); background: var(--white); overflow-x: hidden; }
+
+  /* ===== SCREEN MANAGEMENT ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* ===== NAV ===== */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px; background: white; position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .nav-logo { font-size: 22px; font-weight: 700; color: var(--red); letter-spacing: -0.5px; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .btn-ghost { background: none; border: 1px solid var(--gray-200); padding: 8px 16px; border-radius: 40px; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--gray-700); transition: background 0.2s; }
+  .btn-ghost:hover { background: var(--gray-50); }
+  .btn-primary { background: var(--red); color: white; border: none; padding: 10px 20px; border-radius: 40px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: var(--red-dark); }
+
+  /* ===== SCREEN 1: HOME ===== */
+  .hero {
+    position: relative; height: 460px; overflow: hidden;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f64f59 60%, #c471ed 100%);
+  }
+  .hero-bg {
+    width: 100%; height: 100%; object-fit: cover; opacity: 0.85;
+    background: linear-gradient(135deg, #2c3e50, #fd746c);
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.35) 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  }
+  .hero-title { font-size: 42px; font-weight: 700; color: white; text-shadow: 0 2px 12px rgba(0,0,0,0.3); letter-spacing: -1px; }
+  .hero-subtitle { font-size: 20px; font-weight: 500; color: rgba(255,255,255,0.92); }
+
+  /* Search bar */
+  .search-bar {
+    background: white; border-radius: 60px; padding: 14px 14px 14px 0;
+    display: flex; align-items: center; gap: 0;
+    box-shadow: var(--shadow-lg); margin-top: 10px; width: 700px; max-width: 90vw;
+  }
+  .search-field {
+    flex: 1; padding: 4px 20px; border-right: 1px solid var(--gray-200); cursor: pointer;
+  }
+  .search-field:last-of-type { border-right: none; }
+  .search-field label { display: block; font-size: 11px; font-weight: 700; color: var(--gray-900); margin-bottom: 2px; }
+  .search-field input, .search-field span {
+    font-size: 13px; color: var(--gray-400); border: none; outline: none; background: none; width: 100%; font-family: var(--font);
+  }
+  .search-btn {
+    background: var(--red); border: none; border-radius: 40px; padding: 14px 22px;
+    color: white; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: background 0.2s; white-space: nowrap; margin-left: 8px;
+  }
+  .search-btn:hover { background: var(--red-dark); }
+
+  /* Photo grid */
+  .photo-grid-section { padding: 32px 40px; }
+  .photo-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 240px 200px;
+    gap: 12px; border-radius: var(--radius); overflow: hidden;
+  }
+  .photo-grid .photo { overflow: hidden; border-radius: 10px; cursor: pointer; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+  .photo:hover img { transform: scale(1.04); }
+
+  /* Mock images via CSS gradients */
+  .img-1 { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+  .img-2 { background: linear-gradient(135deg, #5ee7df, #b490ca); }
+  .img-3 { background: linear-gradient(135deg, #c1dfc4, #deecdd); }
+  .img-4 { background: linear-gradient(135deg, #89f7fe, #66a6ff); }
+  .img-5 { background: linear-gradient(135deg, #fddb92, #d1fdff); }
+  .img-6 { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+
+  /* Property images */
+  .prop-img-1 { background: linear-gradient(135deg, #f5f7fa, #c3cfe2); background-image: url('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80'); background-size: cover; background-position: center; }
+  .prop-img-2 { background-image: url('https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=80'); background-size: cover; background-position: center; }
+  .prop-img-3 { background-image: url('https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=600&q=80'); background-size: cover; background-position: center; }
+  .prop-img-4 { background-image: url('https://images.unsplash.com/photo-1596178065887-1198b6148b2b?w=600&q=80'); background-size: cover; background-position: center; }
+  .prop-img-5 { background-image: url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=600&q=80'); background-size: cover; background-position: center; }
+  .prop-img-6 { background-image: url('https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80'); background-size: cover; background-position: center; }
+
+  /* Trip images */
+  .trip-img-1 { background-image: url('https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=400&q=80'); background-size: cover; background-position: center; }
+  .trip-img-2 { background-image: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80'); background-size: cover; background-position: center; }
+  .trip-img-3 { background-image: url('https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=400&q=80'); background-size: cover; background-position: center; }
+  .trip-img-4 { background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80'); background-size: cover; background-position: center; }
+
+  /* ===== SCREEN 2: SEARCH RESULTS ===== */
+  .results-page { display: flex; flex-direction: column; }
+  .results-nav {
+    display: flex; align-items: center; padding: 14px 40px;
+    border-bottom: 1px solid var(--gray-200); background: white; position: sticky; top: 0; z-index: 50;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--gray-200);
+    padding: 8px 14px; border-radius: 40px; font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--gray-700); transition: background 0.2s;
+  }
+  .back-btn:hover { background: var(--gray-50); }
+
+  .results-body { display: flex; flex: 1; }
+
+  /* Sidebar */
+  .sidebar { width: 240px; padding: 28px 24px; border-right: 1px solid var(--gray-200); flex-shrink: 0; }
+  .sidebar h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .filter-item { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
+  .filter-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--red); cursor: pointer; }
+  .filter-item label { font-size: 14px; color: var(--gray-700); cursor: pointer; }
+  .clear-all { color: var(--red); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 4px; display: inline-block; }
+  .price-section { margin-top: 20px; }
+  .price-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .price-range { display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-400); margin-bottom: 8px; }
+  .slider { width: 100%; accent-color: var(--red); }
+
+  /* Listings grid */
+  .listings-area { flex: 1; padding: 24px 32px; overflow-y: auto; }
+  .results-count { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+  .listings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  .listing-card { cursor: pointer; }
+  .listing-card:hover .listing-img { transform: scale(1.03); }
+  .listing-img-wrap { border-radius: var(--radius); overflow: hidden; height: 200px; margin-bottom: 10px; position: relative; }
+  .listing-img { width: 100%; height: 100%; transition: transform 0.3s; }
+  .listing-badge {
+    position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; color: white; background: var(--red);
+  }
+  .listing-badge.new { background: #00a699; }
+  .listing-info { padding: 0 2px; }
+  .listing-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .listing-meta { font-size: 13px; color: var(--gray-400); margin-bottom: 8px; }
+  .listing-footer { display: flex; align-items: center; justify-content: space-between; }
+  .listing-price { font-size: 15px; font-weight: 700; }
+  .listing-price span { font-size: 13px; font-weight: 400; color: var(--gray-400); display: block; }
+  .listing-rating { font-size: 13px; color: var(--gray-700); }
+  .listing-rating::before { content: '★ '; color: var(--gray-900); }
+
+  /* Map section */
+  .map-section {
+    margin: 32px 32px 0; border-radius: var(--radius); overflow: hidden;
+    height: 280px; position: relative; background: #e8f4f8;
+  }
+  .map-placeholder {
+    width: 100%; height: 100%; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #d4e9f7 0%, #c8e0ee 50%, #a8d5e8 100%);
+  }
+  .map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(100,149,180,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(100,149,180,0.15) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .map-roads {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 47px, rgba(255,255,255,0.6) 47px, rgba(255,255,255,0.6) 48px
+    ),
+    repeating-linear-gradient(
+      90deg, transparent, transparent 95px, rgba(255,255,255,0.6) 95px, rgba(255,255,255,0.6) 96px
+    );
+  }
+  .map-pin {
+    position: absolute; background: white; border: 1px solid var(--gray-200);
+    border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    box-shadow: var(--shadow-sm); white-space: nowrap; cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .map-pin:hover { background: var(--gray-900); color: white; transform: scale(1.05); }
+  .map-pin.selected { background: var(--gray-900); color: white; }
+  .map-label {
+    position: absolute; font-size: 11px; font-weight: 600; color: var(--gray-700);
+    pointer-events: none;
+  }
+
+  /* ===== SCREEN 3: PROFILE ===== */
+  .profile-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px; border-bottom: 1px solid var(--gray-200);
+  }
+  .profile-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--gray-200); padding: 0 40px; }
+  .profile-tab {
+    padding: 14px 20px; font-size: 15px; font-weight: 500; cursor: pointer;
+    border-bottom: 2px solid transparent; color: var(--gray-400); transition: all 0.2s;
+  }
+  .profile-tab.active { color: var(--gray-900); border-bottom-color: var(--gray-900); }
+  .profile-tab:hover { color: var(--gray-700); }
+
+  .profile-content { padding: 32px 40px; }
+  .profile-header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 40px; }
+  .profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%; background: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .profile-name { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .profile-location { font-size: 14px; color: var(--gray-400); margin-bottom: 12px; }
+  .profile-stats { display: flex; gap: 20px; }
+  .profile-stat { font-size: 14px; color: var(--gray-700); font-weight: 500; }
+
+  .trips-section {
+    background: var(--gray-50); border-radius: 16px; padding: 28px;
+  }
+  .trips-section h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+  .trips-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .trip-card { cursor: pointer; }
+  .trip-img-wrap { border-radius: var(--radius); overflow: hidden; height: 160px; margin-bottom: 10px; }
+  .trip-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+  .trip-card:hover .trip-img { transform: scale(1.04); }
+  .trip-date { font-size: 12px; color: var(--gray-400); margin-bottom: 4px; }
+  .trip-name { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .trip-status {
+    display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  }
+  .trip-status.upcoming { background: #e8f5e9; color: #2e7d32; }
+  .trip-status.past { background: #fce4ec; color: #c62828; }
+
+  /* divider */
+  .divider { height: 1px; background: var(--gray-200); margin: 28px 0; }
+
+  /* hero background image simulation */
+  .hero-bg-img {
+    position: absolute; inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1400&q=80');
+    background-size: cover; background-position: center;
+    filter: brightness(0.7);
+  }
+
+  /* responsive tweaks */
+  @media (max-width: 900px) {
+    .listings-grid { grid-template-columns: repeat(2, 1fr); }
+    .trips-grid { grid-template-columns: repeat(2, 1fr); }
+    .photo-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== SCREEN 1: HOME ===================== -->
+<div id="screen-home" class="screen active">
+  <nav>
+    <div class="nav-logo">AirBnb</div>
+    <div class="nav-actions">
+      <button class="btn-ghost">Login</button>
+      <button class="btn-ghost">Become a host</button>
+      <button class="btn-primary" onclick="showScreen('screen-profile')">Profile</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-bg-img"></div>
+    <div class="hero-overlay">
+      <h1 class="hero-title">Not sure where to stay?</h1>
+      <p class="hero-subtitle">Perfect.</p>
+      <div class="search-bar">
+        <div class="search-field">
+          <label>Location</label>
+          <input type="text" placeholder="Where are you going?" id="location-input" />
+        </div>
+        <div class="search-field">
+          <label>Check in</label>
+          <input type="date" style="color: var(--gray-400); font-size:13px;" />
+        </div>
+        <div class="search-field">
+          <label>Check out</label>
+          <input type="date" style="color: var(--gray-400); font-size:13px;" />
+        </div>
+        <div class="search-field">
+          <label>Who</label>
+          <input type="text" placeholder="Add guests" />
+        </div>
+        <button class="search-btn" onclick="showScreen('screen-results')">
+          🔍 Search
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="photo-grid-section">
+    <div class="photo-grid">
+      <div class="photo" onclick="showScreen('screen-results')">
+        <div class="listing-img prop-img-1" style="height:240px;border-radius:10px;"></div>
+      </div>
+      <div class="photo" onclick="showScreen('screen-results')">
+        <div class="listing-img prop-img-2" style="height:240px;border-radius:10px;"></div>
+      </div>
+      <div class="photo" onclick="showScreen('screen-results')">
+        <div class="listing-img prop-img-3" style="height:240px;border-radius:10px;"></div>
+      </div>
+      <div class="photo" onclick="showScreen('screen-results')">
+        <div class="listing-img prop-img-4" style="height:200px;border-radius:10px;"></div>
+      </div>
+      <div class="photo" onclick="showScreen('screen-results')">
+        <div class="listing-img prop-img-5" style="height:200px;border-radius:10px;"></div>
+      </div>
+      <div class="photo" onclick="showScreen('screen-results')">
+        <div class="listing-img prop-img-6" style="height:200px;border-radius:10px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCREEN 2: RESULTS ===================== -->
+<div id="screen-results" class="screen">
+  <div class="results-nav">
+    <button class="back-btn" onclick="showScreen('screen-home')">← Back to home</button>
+  </div>
+
+  <div class="results-body">
+    <!-- Sidebar filters -->
+    <div class="sidebar">
+      <h3>Filters</h3>
+      <div class="filter-item">
+        <input type="checkbox" id="f1" />
+        <label for="f1">Private room</label>
+      </div>
+      <div class="filter-item">
+        <input type="checkbox" id="f2" />
+        <label for="f2">Entire home</label>
+      </div>
+      <div class="filter-item">
+        <input type="checkbox" id="f3" />
+        <label for="f3">Pet friendly</label>
+      </div>
+      <span class="clear-all">Clear all</span>
+
+      <div class="price-section">
+        <h3>Price</h3>
+        <div class="price-range">
+          <span>$0</span>
+          <span>$500+</span>
+        </div>
+        <input type="range" class="slider" min="0" max="500" value="300" />
+      </div>
+    </div>
+
+    <!-- Listings -->
+    <div class="listings-area">
+      <div class="results-count">1,234 stays</div>
+      <div class="listings-grid">
+
+        <div class="listing-card">
+          <div class="listing-img-wrap">
+            <div class="listing-img prop-img-1"></div>
+            <span class="listing-badge">Superhost</span>
+          </div>
+          <div class="listing-info">
+            <div class="listing-title">Cozy apartment in downtown</div>
+            <div class="listing-meta">Jamshedpur, Jharkhand · May 1-5 · 2 guests</div>
+            <div class="listing-footer">
+              <div class="listing-price">$89 <span>night</span></div>
+              <div class="listing-rating">4.95</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="listing-card">
+          <div class="listing-img-wrap">
+            <div class="listing-img prop-img-2"></div>
+            <span class="listing-badge new">New</span>
+          </div>
+          <div class="listing-info">
+            <div class="listing-title">Modern villa with pool</div>
+            <div class="listing-meta">Jamshedpur, Jharkhand · May 1-5 · 4 guests</div>
+            <div class="listing-footer">
+              <div class="listing-price">$145 <span>night</span></div>
+              <div class="listing-rating">4.88</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="listing-card">
+          <div class="listing-img-wrap">
+            <div class="listing-img prop-img-3"></div>
+            <span class="listing-badge new">New</span>
+          </div>
+          <div class="listing-info">
+            <div class="listing-title">Villa Garden</div>
+            <div class="listing-meta">Jamshedpur, Jharkhand · May 1-5 · 4 guests</div>
+            <div class="listing-footer">
+              <div class="listing-price">$125 <span>night</span></div>
+              <div class="listing-rating">4.88</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="listing-card">
+          <div class="listing-img-wrap">
+            <div class="listing-img prop-img-4"></div>
+            <span class="listing-badge">Superhost</span>
+          </div>
+          <div class="listing-info">
+            <div class="listing-title">CozySpace House</div>
+            <div class="listing-meta">Jamshedpur, Jharkhand · May 1-5 · 6 guests</div>
+            <div class="listing-footer">
+              <div class="listing-price">$210 <span>night</span></div>
+              <div class="listing-rating">4.97</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="listing-card">
+          <div class="listing-img-wrap">
+            <div class="listing-img prop-img-5"></div>
+            <span class="listing-badge">Superhost</span>
+          </div>
+          <div class="listing-info">
+            <div class="listing-title">Wooden Home</div>
+            <div class="listing-meta">Jamshedpur, Jharkhand · May 1-5 · 6 guests</div>
+            <div class="listing-footer">
+              <div class="listing-price">$250 <span>night</span></div>
+              <div class="listing-rating">4.17</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="listing-card">
+          <div class="listing-img-wrap">
+            <div class="listing-img prop-img-6"></div>
+            <span class="listing-badge">Superhost</span>
+          </div>
+          <div class="listing-info">
+            <div class="listing-title">Lake house retreat</div>
+            <div class="listing-meta">Jamshedpur, Jharkhand · May 1-5 · 6 guests</div>
+            <div class="listing-footer">
+              <div class="listing-price">$220 <span>night</span></div>
+              <div class="listing-rating">4.67</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Map section -->
+      <div class="map-section">
+        <div class="map-placeholder">
+          <div class="map-grid"></div>
+          <div class="map-roads"></div>
+          <!-- Area labels -->
+          <span class="map-label" style="top:8%;left:5%">COW HOLLOW</span>
+          <span class="map-label" style="top:22%;left:18%">PACIFIC HEIGHTS</span>
+          <span class="map-label" style="top:50%;left:3%">PRESIDIO<br>HEIGHTS</span>
+          <span class="map-label" style="top:62%;left:22%">LOWER PACIFIC<br>HEIGHTS</span>
+          <span class="map-label" style="top:72%;left:40%">JAPANTOWN</span>
+          <span class="map-label" style="top:58%;left:50%">LOWER<br>NOB HILL</span>
+          <span class="map-label" style="top:72%;left:55%">TENDERLOIN</span>
+          <span class="map-label" style="top:45%;left:60%">POLK GULCH</span>
+          <span class="map-label" style="top:20%;left:62%">JACKSON<br>SQUARE</span>
+          <span class="map-label" style="top:28%;left:73%">CHINATOWN</span>
+          <span class="map-label" style="top:78%;left:76%">UNION SQUARE</span>
+          <span class="map-label" style="top:55%;left:78%">THE EAST CUT</span>
+          <span class="map-label" style="top:72%;left:83%">SOMA</span>
+          <span class="map-label" style="top:15%;left:80%">LITTLE SAIGON</span>
+          <!-- Price pins -->
+          <div class="map-pin" style="top:12%;left:62%">€ 447</div>
+          <div class="map-pin" style="top:20%;left:54%">€ 199</div>
+          <div class="map-pin selected" style="top:35%;left:58%">€ 255</div>
+          <div class="map-pin" style="top:48%;left:52%">€ 403</div>
+          <div class="map-pin" style="top:50%;left:62%">€ 235</div>
+          <div class="map-pin" style="top:42%;left:70%">€ 162</div>
+          <div class="map-pin" style="top:55%;left:73%">€ 201</div>
+          <div class="map-pin" style="top:56%;left:78%">€ 197</div>
+          <div class="map-pin" style="top:28%;left:38%">€ 458</div>
+          <div class="map-pin" style="top:8%;left:55%">€ 268</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCREEN 3: PROFILE ===================== -->
+<div id="screen-profile" class="screen">
+  <div class="profile-nav">
+    <div class="nav-logo">AirBnb</div>
+    <button class="back-btn" onclick="showScreen('screen-home')">← Back to home</button>
+  </div>
+
+  <div class="profile-tabs">
+    <div class="profile-tab active" onclick="switchTab(this, 'tab-trips')">Trips</div>
+    <div class="profile-tab" onclick="switchTab(this, 'tab-stats')">Stats</div>
+    <div class="profile-tab" onclick="switchTab(this, 'tab-settings')">Settings</div>
+  </div>
+
+  <div id="tab-trips" class="tab-content profile-content">
+    <div class="profile-header">
+      <div class="profile-avatar">R</div>
+      <div>
+        <div class="profile-name">Ovi Shah</div>
+        <div class="profile-location">Jamshedpur, Jharkhand</div>
+        <div class="profile-stats">
+          <span class="profile-stat">12 trips</span>
+          <span class="profile-stat">47 nights</span>
+          <span class="profile-stat">4.9 rating</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="trips-section">
+      <h2>Your trips</h2>
+      <div class="trips-grid">
+        <div class="trip-card">
+          <div class="trip-img-wrap">
+            <div class="trip-img trip-img-1" style="background-image:url('https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=400&q=80');background-size:cover;background-position:center;width:100%;height:160px;"></div>
+          </div>
+          <div class="trip-date">May 1-5 · Jamshedpur</div>
+          <div class="trip-name">Cozy apartment in downtown</div>
+          <span class="trip-status upcoming">Upcoming</span>
+        </div>
+        <div class="trip-card">
+          <div class="trip-img-wrap">
+            <div class="trip-img trip-img-2" style="background-image:url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=80');background-size:cover;background-position:center;width:100%;height:160px;"></div>
+          </div>
+          <div class="trip-date">May 1-5 · Nainital</div>
+          <div class="trip-name">Hill View</div>
+          <span class="trip-status upcoming">Upcoming</span>
+        </div>
+        <div class="trip-card">
+          <div class="trip-img-wrap">
+            <div class="trip-img trip-img-3" style="background-image:url('https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=400&q=80');background-size:cover;background-position:center;width:100%;height:160px;"></div>
+          </div>
+          <div class="trip-date">Mar 15-20 · Mumbai</div>
+          <div class="trip-name">Sea view apartment</div>
+          <span class="trip-status past">Past</span>
+        </div>
+        <div class="trip-card">
+          <div class="trip-img-wrap">
+            <div class="trip-img trip-img-4" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80');background-size:cover;background-position:center;width:100%;height:160px;"></div>
+          </div>
+          <div class="trip-date">Feb 10-14 · Delhi</div>
+          <div class="trip-name">Modern loft</div>
+          <span class="trip-status past">Past</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-stats" class="tab-content profile-content" style="display:none;">
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:24px;">Your Stats</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:600px;">
+      <div style="background:var(--gray-50);border-radius:16px;padding:24px;text-align:center;">
+        <div style="font-size:36px;font-weight:700;color:var(--red);">12</div>
+        <div style="font-size:14px;color:var(--gray-400);margin-top:4px;">Trips</div>
+      </div>
+      <div style="background:var(--gray-50);border-radius:16px;padding:24px;text-align:center;">
+        <div style="font-size:36px;font-weight:700;color:var(--red);">47</div>
+        <div style="font-size:14px;color:var(--gray-400);margin-top:4px;">Nights</div>
+      </div>
+      <div style="background:var(--gray-50);border-radius:16px;padding:24px;text-align:center;">
+        <div style="font-size:36px;font-weight:700;color:var(--red);">4.9</div>
+        <div style="font-size:14px;color:var(--gray-400);margin-top:4px;">Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="tab-content profile-content" style="display:none;">
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:24px;">Settings</h2>
+    <div style="max-width:480px;">
+      <div style="margin-bottom:20px;">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Full name</label>
+        <input type="text" value="Riya Sangle" style="width:100%;border:1px solid var(--gray-200);border-radius:10px;padding:12px 14px;font-size:14px;font-family:var(--font);outline:none;" />
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Location</label>
+        <input type="text" value="Jamshedpur, Jharkhand" style="width:100%;border:1px solid var(--gray-200);border-radius:10px;padding:12px 14px;font-size:14px;font-family:var(--font);outline:none;" />
+      </div>
+      <div style="margin-bottom:20px;">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Email</label>
+        <input type="email" value="riya.sangle@email.com" style="width:100%;border:1px solid var(--gray-200);border-radius:10px;padding:12px 14px;font-size:14px;font-family:var(--font);outline:none;" />
+      </div>
+      <button class="btn-primary" style="padding:14px 28px;font-size:15px;">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function switchTab(el, tabId) {
+    document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.getElementById(tabId).style.display = 'block';
+  }
+
+  // Search on enter
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const active = document.querySelector('.screen.active');
+      if (active && active.id === 'screen-home') showScreen('screen-results');
+    }
+  });
+</script>
+</body>
+</html>
